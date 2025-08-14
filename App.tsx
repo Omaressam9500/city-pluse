@@ -1,28 +1,39 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
+ * City Pulse - Local Events Explorer
+ * A React Native app for discovering local events
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import React from 'react';
+import { LogBox, StatusBar } from 'react-native';
+import FlashMessage from 'react-native-flash-message';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+import AppNavigator from './src/navigation/AppNavigator';
+import './src/i18n';
+
+// Create a client
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes
+      retry: 2,
+    },
+  },
+});
+
+LogBox.ignoreAllLogs();
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
+    <QueryClientProvider client={queryClient}>
+      <StatusBar barStyle="light-content" backgroundColor="#007AFF" />
+      <AppNavigator />
+      <FlashMessage position="top" />
+    </QueryClientProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+// Global styles can be added here if needed
 
 export default App;
